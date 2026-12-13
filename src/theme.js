@@ -10,4 +10,5 @@ export const colors = {
   accentSoft: '#D7ECE8',
   accentInk: '#0B4F49',
   fab: '#CDE7E2',
+  danger: '#B3261E',
 };
