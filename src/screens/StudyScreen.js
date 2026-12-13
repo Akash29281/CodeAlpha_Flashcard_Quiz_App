@@ -1,7 +1,9 @@
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { colors } from '../theme';
+import { sampleCards } from '../data/sampleCards';
 
 function IconButton({ name, label, color = colors.ink, size = 24 }) {
   return (
@@ -17,12 +19,26 @@ function IconButton({ name, label, color = colors.ink, size = 24 }) {
 }
 
 export default function StudyScreen() {
-  // Static data for now. Real data comes in later steps.
   const deckName = 'DSA Basics';
-  const total = 12;
-  const position = 3;
-  const question = 'What is a hash collision, and how can it be resolved?';
-  const progress = (position / total) * 100;
+  const [cards] = useState(sampleCards);
+  const [index, setIndex] = useState(0);
+  const [showAnswer, setShowAnswer] = useState(false);
+
+  const total = cards.length;
+  const card = cards[index];
+  const progress = ((index + 1) / total) * 100;
+
+  const goNext = () => {
+    setIndex((i) => (i + 1) % total);
+    setShowAnswer(false);
+  };
+
+  const goPrevious = () => {
+    setIndex((i) => (i - 1 + total) % total);
+    setShowAnswer(false);
+  };
+
+  const toggleAnswer = () => setShowAnswer((v) => !v);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -38,7 +54,7 @@ export default function StudyScreen() {
       {/* Progress */}
       <View style={styles.progressBlock}>
         <View style={styles.progressRow}>
-          <Text style={styles.progressText}>Card {position} of {total}</Text>
+          <Text style={styles.progressText}>Card {index + 1} of {total}</Text>
           <Text style={styles.progressText}>{Math.round(progress)}%</Text>
         </View>
         <View style={styles.track}>
@@ -47,46 +63,66 @@ export default function StudyScreen() {
       </View>
 
       {/* Card */}
-      <View style={styles.card}>
+      <View style={[styles.card, showAnswer && styles.cardAnswer]}>
         <View style={styles.cardHeader}>
-          <View style={styles.chip}>
-            <Text style={styles.chipText}>QUESTION</Text>
+          <View style={[styles.chip, showAnswer && styles.chipAnswer]}>
+            <Text style={[styles.chipText, showAnswer && styles.chipTextAnswer]}>
+              {showAnswer ? 'ANSWER' : 'QUESTION'}
+            </Text>
           </View>
           <View style={styles.row}>
             <IconButton name="edit-2" label="Edit card" color={colors.muted} size={20} />
             <IconButton name="trash-2" label="Delete card" color={colors.muted} size={20} />
           </View>
         </View>
-        <View style={styles.cardBody}>
-          <Text style={styles.question}>{question}</Text>
-        </View>
-        <Text style={styles.hint}>Think it through, then reveal the answer</Text>
+
+        {showAnswer ? (
+          <ScrollView
+            style={styles.cardScroll}
+            contentContainerStyle={styles.answerContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text style={styles.questionSmall}>{card.question}</Text>
+            <View style={styles.divider} />
+            <Text style={styles.answer}>{card.answer}</Text>
+          </ScrollView>
+        ) : (
+          <>
+            <View style={styles.cardBody}>
+              <Text style={styles.question}>{card.question}</Text>
+            </View>
+            <Text style={styles.hint}>Think it through, then reveal the answer</Text>
+          </>
+        )}
       </View>
 
-      {/* Show Answer */}
+      {/* Show / Hide Answer */}
       <Pressable
         accessibilityRole="button"
-        android_ripple={{ color: '#0B5F58' }}
-        style={styles.primaryButton}
+        onPress={toggleAnswer}
+        android_ripple={{ color: showAnswer ? colors.fab : '#0B5F58' }}
+        style={[styles.primaryButton, showAnswer && styles.tonalButton]}
       >
-        <Feather name="eye" size={22} color="#FFFFFF" />
-        <Text style={styles.primaryText}>Show Answer</Text>
+        <Feather
+          name={showAnswer ? 'rotate-ccw' : 'eye'}
+          size={22}
+          color={showAnswer ? colors.accentInk : '#FFFFFF'}
+        />
+        <Text style={[styles.primaryText, showAnswer && styles.tonalText]}>
+          {showAnswer ? 'Hide Answer' : 'Show Answer'}
+        </Text>
       </Pressable>
 
       {/* Previous / Add / Next */}
       <View style={styles.navRow}>
-        <Pressable accessibilityRole="button" style={styles.navButton}>
+        <Pressable accessibilityRole="button" onPress={goPrevious} style={styles.navButton}>
           <Feather name="chevron-left" size={20} color={colors.ink} />
           <Text style={styles.navText}>Previous</Text>
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Add card"
-          style={styles.fab}
-        >
+        <Pressable accessibilityRole="button" accessibilityLabel="Add card" style={styles.fab}>
           <Feather name="plus" size={26} color={colors.accentInk} />
         </Pressable>
-        <Pressable accessibilityRole="button" style={styles.navButton}>
+        <Pressable accessibilityRole="button" onPress={goNext} style={styles.navButton}>
           <Text style={styles.navText}>Next</Text>
           <Feather name="chevron-right" size={20} color={colors.ink} />
         </Pressable>
@@ -120,12 +156,22 @@ const styles = StyleSheet.create({
     paddingLeft: 24,
     paddingRight: 16,
   },
+  cardAnswer: { borderWidth: 2, borderColor: colors.accent },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   chip: { backgroundColor: colors.accentSoft, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 },
+  chipAnswer: { backgroundColor: colors.accent },
   chipText: { fontSize: 12, fontWeight: '700', letterSpacing: 1, color: colors.accentInk },
+  chipTextAnswer: { color: '#FFFFFF' },
+
   cardBody: { flex: 1, justifyContent: 'center', paddingRight: 8 },
   question: { fontSize: 28, lineHeight: 36, fontWeight: '600', color: colors.ink },
   hint: { fontSize: 13, color: colors.muted, textAlign: 'center', paddingRight: 8 },
+
+  cardScroll: { flex: 1, marginTop: 4 },
+  answerContent: { paddingRight: 8, paddingBottom: 8 },
+  questionSmall: { fontSize: 15, lineHeight: 21, fontWeight: '600', color: colors.muted },
+  divider: { height: 1, backgroundColor: colors.track, marginVertical: 16 },
+  answer: { fontSize: 22, lineHeight: 30, fontWeight: '700', color: colors.ink },
 
   primaryButton: {
     height: 56,
@@ -136,7 +182,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
+  tonalButton: { backgroundColor: colors.accentSoft },
   primaryText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  tonalText: { color: colors.accentInk },
 
   navRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   navButton: {
