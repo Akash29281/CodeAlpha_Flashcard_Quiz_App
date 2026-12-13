@@ -1,10 +1,19 @@
-import { useState } from 'react';
-import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  Pressable,
+  ScrollView,
+  Alert,
+  ActivityIndicator,
+  StyleSheet,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { colors } from '../theme';
 import { sampleCards } from '../data/sampleCards';
 import CardFormModal from '../components/CardFormModal';
+import { loadCards, saveCards } from '../storage/cardStorage';
 
 function IconButton({ name, label, onPress, color = colors.ink, size = 24 }) {
   return (
@@ -22,11 +31,30 @@ function IconButton({ name, label, onPress, color = colors.ink, size = 24 }) {
 
 export default function StudyScreen() {
   const deckName = 'DSA Basics';
-  const [cards, setCards] = useState(sampleCards);
+  const [cards, setCards] = useState([]);
+  const [loaded, setLoaded] = useState(false);
   const [index, setIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const [formVisible, setFormVisible] = useState(false);
   const [editingCard, setEditingCard] = useState(null);
+
+  // Load saved cards once when the app starts (first run uses the sample cards)
+  useEffect(() => {
+    let active = true;
+    loadCards().then((saved) => {
+      if (!active) return;
+      setCards(saved ?? sampleCards);
+      setLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Save after every change, but only once loading has finished
+  useEffect(() => {
+    if (loaded) saveCards(cards);
+  }, [cards, loaded]);
 
   const total = cards.length;
   const card = cards[index];
@@ -85,6 +113,15 @@ export default function StudyScreen() {
       },
     ]);
   };
+
+  // Show a spinner until saved cards have been read, so the empty state doesn't flash
+  if (!loaded) {
+    return (
+      <SafeAreaView style={[styles.screen, styles.loading]}>
+        <ActivityIndicator size="large" color={colors.accent} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <>
@@ -234,6 +271,7 @@ export default function StudyScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16, paddingBottom: 12, gap: 16 },
+  loading: { alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row' },
   header: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontSize: 22, fontWeight: '700', color: colors.ink },
