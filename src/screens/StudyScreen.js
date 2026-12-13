@@ -13,6 +13,7 @@ import { Feather } from '@expo/vector-icons';
 import { colors } from '../theme';
 import { sampleCards } from '../data/sampleCards';
 import CardFormModal from '../components/CardFormModal';
+import CardListModal from '../components/CardListModal';
 import { loadCards, saveCards } from '../storage/cardStorage';
 
 function IconButton({ name, label, onPress, color = colors.ink, size = 24 }) {
@@ -37,6 +38,7 @@ export default function StudyScreen() {
   const [showAnswer, setShowAnswer] = useState(false);
   const [formVisible, setFormVisible] = useState(false);
   const [editingCard, setEditingCard] = useState(null);
+  const [listVisible, setListVisible] = useState(false);
 
   // Load saved cards once when the app starts (first run uses the sample cards)
   useEffect(() => {
@@ -72,13 +74,14 @@ export default function StudyScreen() {
 
   const toggleAnswer = () => setShowAnswer((v) => !v);
 
+  // --- Form (add / edit) ---
   const openAdd = () => {
     setEditingCard(null);
     setFormVisible(true);
   };
 
-  const openEdit = () => {
-    setEditingCard(card);
+  const openEdit = (target) => {
+    setEditingCard(target);
     setFormVisible(true);
   };
 
@@ -98,20 +101,55 @@ export default function StudyScreen() {
     setFormVisible(false);
   };
 
-  const confirmDelete = () => {
-    Alert.alert('Delete this card?', `"${card.question}" will be removed from ${deckName}.`, [
+  // --- Delete ---
+  const confirmDelete = (target) => {
+    Alert.alert('Delete this card?', `"${target.question}" will be removed from ${deckName}.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
         style: 'destructive',
         onPress: () => {
-          const remaining = cards.filter((c) => c.id !== card.id);
+          const removedIndex = cards.findIndex((c) => c.id === target.id);
+          const remaining = cards.filter((c) => c.id !== target.id);
           setCards(remaining);
-          setIndex(Math.min(index, Math.max(remaining.length - 1, 0)));
+          setIndex((prev) => {
+            const next = removedIndex < prev ? prev - 1 : prev;
+            return Math.min(Math.max(next, 0), Math.max(remaining.length - 1, 0));
+          });
           setShowAnswer(false);
         },
       },
     ]);
+  };
+
+  // --- All cards list ---
+  const openList = () => setListVisible(true);
+  const closeList = () => setListVisible(false);
+
+  const selectFromList = (id) => {
+    const i = cards.findIndex((c) => c.id === id);
+    if (i >= 0) {
+      setIndex(i);
+      setShowAnswer(false);
+    }
+    setListVisible(false);
+  };
+
+  // Android can drop a modal that opens while another is still closing,
+  // so wait for the list's slide-down animation before opening the form.
+  const editFromList = (target) => {
+    const i = cards.findIndex((c) => c.id === target.id);
+    if (i >= 0) {
+      setIndex(i);
+      setShowAnswer(false);
+    }
+    setListVisible(false);
+    setTimeout(() => openEdit(target), 300);
+  };
+
+  const addFromList = () => {
+    setListVisible(false);
+    setTimeout(openAdd, 300);
   };
 
   // Show a spinner until saved cards have been read, so the empty state doesn't flash
@@ -134,7 +172,7 @@ export default function StudyScreen() {
               {total} {total === 1 ? 'card' : 'cards'}
             </Text>
           </View>
-          <IconButton name="list" label="All cards" />
+          <IconButton name="list" label="All cards" onPress={openList} />
         </View>
 
         {total === 0 ? (
@@ -185,14 +223,14 @@ export default function StudyScreen() {
                   <IconButton
                     name="edit-2"
                     label="Edit card"
-                    onPress={openEdit}
+                    onPress={() => openEdit(card)}
                     color={colors.muted}
                     size={20}
                   />
                   <IconButton
                     name="trash-2"
                     label="Delete card"
-                    onPress={confirmDelete}
+                    onPress={() => confirmDelete(card)}
                     color={colors.muted}
                     size={20}
                   />
@@ -264,6 +302,18 @@ export default function StudyScreen() {
         card={editingCard}
         onSave={saveCard}
         onCancel={closeForm}
+      />
+
+      <CardListModal
+        visible={listVisible}
+        deckName={deckName}
+        cards={cards}
+        currentId={card ? card.id : null}
+        onClose={closeList}
+        onSelect={selectFromList}
+        onEdit={editFromList}
+        onDelete={confirmDelete}
+        onAdd={addFromList}
       />
     </>
   );

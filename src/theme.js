@@ -11,4 +11,5 @@ export const colors = {
   accentInk: '#0B4F49',
   fab: '#CDE7E2',
   danger: '#B3261E',
+  accentTint: '#EAF4F2',
 };
