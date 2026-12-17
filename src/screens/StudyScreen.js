@@ -6,6 +6,7 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Animated,
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -275,7 +276,7 @@ export default function StudyScreen() {
             {/* Show / Hide Answer */}
             <Pressable
               accessibilityRole="button"
-              onPress={toggleAnswer}
+              onPress={flipCard}
               android_ripple={{ color: showAnswer ? colors.fab : '#0B5F58' }}
               style={[styles.primaryButton, showAnswer && styles.tonalButton]}
             >
