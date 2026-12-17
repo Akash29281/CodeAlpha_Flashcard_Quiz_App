@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -72,7 +72,16 @@ export default function StudyScreen() {
     setShowAnswer(false);
   };
 
-  const toggleAnswer = () => setShowAnswer((v) => !v);
+   // Flip: the card turns edge-on, swaps sides, then turns back.
+  const flip = useRef(new Animated.Value(0)).current;
+  const rotateX = flip.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] });
+
+  const flipCard = () => {
+    Animated.timing(flip, { toValue: 1, duration: 140, useNativeDriver: true }).start(() => {
+      setShowAnswer((v) => !v);
+      Animated.timing(flip, { toValue: 0, duration: 140, useNativeDriver: true }).start();
+    });
+  };
 
   // --- Form (add / edit) ---
   const openAdd = () => {
@@ -212,7 +221,13 @@ export default function StudyScreen() {
             </View>
 
             {/* Card */}
-            <View style={[styles.card, showAnswer && styles.cardAnswer]}>
+            <Animated.View
+              style={[
+                styles.card,
+                showAnswer && styles.cardAnswer,
+                { transform: [{ perspective: 1000 }, { rotateX }] },
+              ]}
+            >
               <View style={styles.cardHeader}>
                 <View style={[styles.chip, showAnswer && styles.chipAnswer]}>
                   <Text style={[styles.chipText, showAnswer && styles.chipTextAnswer]}>
@@ -255,7 +270,7 @@ export default function StudyScreen() {
                   <Text style={styles.hint}>Think it through, then reveal the answer</Text>
                 </>
               )}
-            </View>
+             </Animated.View>
 
             {/* Show / Hide Answer */}
             <Pressable
