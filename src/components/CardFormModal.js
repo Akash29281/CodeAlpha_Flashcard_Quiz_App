@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Modal, View, Text, TextInput, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { useColors, fonts } from '../theme';
 
 const MAX_QUESTION = 200;
 const MAX_ANSWER = 500;
 
 function Field({ label, value, onChangeText, onBlur, maxLength, minHeight, placeholder, error }) {
+  const colors = useColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [focused, setFocused] = useState(false);
 
   return (
@@ -27,7 +29,7 @@ function Field({ label, value, onChangeText, onBlur, maxLength, minHeight, place
           onBlur();
         }}
         placeholder={placeholder}
-        placeholderTextColor="#6F6A5F"
+        placeholderTextColor={colors.muted}
         multiline
         maxLength={maxLength}
         textAlignVertical="top"
@@ -45,6 +47,8 @@ function Field({ label, value, onChangeText, onBlur, maxLength, minHeight, place
 }
 
 export default function CardFormModal({ visible, card, onSave, onCancel }) {
+  const colors = useColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const isEdit = Boolean(card);
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
@@ -118,7 +122,7 @@ export default function CardFormModal({ visible, card, onSave, onCancel }) {
             onPress={handleSave}
             style={[styles.saveButton, !canSave && styles.saveDisabled]}
           >
-            <Feather name="check" size={22} color={canSave ? '#FFFFFF' : '#6F6A5F'} />
+            <Feather name="check" size={22} color={canSave ? '#FFFFFF' : colors.muted} />
             <Text style={[styles.saveText, !canSave && styles.saveTextDisabled]}>
               {isEdit ? 'Save changes' : 'Save card'}
             </Text>
@@ -133,44 +137,58 @@ export default function CardFormModal({ visible, card, onSave, onCancel }) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16 },
-  header: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -8 },
-  closeButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 22, fontWeight: '700', color: colors.ink },
+function makeStyles(c) {
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: c.bg, paddingHorizontal: 16 },
+    header: {
+      height: 56,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      marginLeft: -8,
+    },
+    closeButton: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    title: { fontSize: 22, fontFamily: fonts.bold, color: c.ink },
 
-  content: { paddingTop: 12, paddingBottom: 28, gap: 20 },
-  field: { gap: 8 },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  label: { fontSize: 14, fontWeight: '700', color: colors.ink },
-  counter: { fontSize: 12, color: colors.muted },
-  input: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.outlineStrong,
-    padding: 16,
-    fontSize: 17,
-    lineHeight: 24,
-    color: colors.ink,
-  },
-  inputFocused: { borderWidth: 2, borderColor: colors.accent, padding: 15 },
-  inputError: { borderWidth: 2, borderColor: colors.danger, padding: 15 },
-  errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  errorText: { fontSize: 13, fontWeight: '600', color: colors.danger },
+    content: { paddingTop: 12, paddingBottom: 28, gap: 20 },
+    field: { gap: 8 },
+    labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+    label: { fontSize: 14, fontFamily: fonts.bold, color: c.ink },
+    counter: { fontSize: 12, color: c.muted },
+    input: {
+      backgroundColor: c.surface,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: c.outlineStrong,
+      padding: 16,
+      fontSize: 17,
+      lineHeight: 24,
+      color: c.ink,
+    },
+    inputFocused: { borderWidth: 2, borderColor: c.accent, padding: 15 },
+    inputError: { borderWidth: 2, borderColor: c.danger, padding: 15 },
+    errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    errorText: { fontSize: 13, fontFamily: fonts.semibold, color: c.danger },
 
-  saveButton: {
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.accent,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  saveDisabled: { backgroundColor: colors.track },
-  saveText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
-  saveTextDisabled: { color: '#6F6A5F' },
-  cancelButton: { height: 48, alignItems: 'center', justifyContent: 'center' },
-  cancelText: { fontSize: 15, fontWeight: '700', color: colors.accent },
-});
+    saveButton: {
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: c.accent,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+    },
+    saveDisabled: { backgroundColor: c.track },
+    saveText: { fontSize: 16, fontFamily: fonts.bold, color: '#FFFFFF' },
+    saveTextDisabled: { color: c.muted },
+    cancelButton: { height: 48, alignItems: 'center', justifyContent: 'center' },
+    cancelText: { fontSize: 15, fontFamily: fonts.bold, color: c.accent },
+  });
+}
