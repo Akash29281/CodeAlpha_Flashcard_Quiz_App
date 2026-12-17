@@ -13,7 +13,7 @@ An offline Android flashcard app for studying. Create question-and-answer cards,
 ## Screenshots
 | Question | Answer | All cards | Dark mode |
 |---|---|---|---|
-| ![Study](screenshots/study.png) | ![Answer](screenshots/answer.png) | ![List](screenshots/list.png) | ![Dark](screenshots/dark.png) |
+| ![Study](image1.jpeg) | ![Answer](image2.jpeg) | ![List](image3.jpeg) | ![Dark](image4.jpeg) |
 
 ## Tech stack
 - React Native with Expo
