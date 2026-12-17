@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -11,27 +11,41 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { useColors, fonts } from '../theme';
 import { sampleCards } from '../data/sampleCards';
 import CardFormModal from '../components/CardFormModal';
 import CardListModal from '../components/CardListModal';
 import { loadCards, saveCards } from '../storage/cardStorage';
 
-function IconButton({ name, label, onPress, color = colors.ink, size = 24 }) {
+const iconStyles = StyleSheet.create({
+  iconButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
+function IconButton({ name, label, onPress, color, size = 24 }) {
+  const colors = useColors();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       android_ripple={{ color: colors.track, borderless: true }}
-      style={styles.iconButton}
+      style={iconStyles.iconButton}
     >
-      <Feather name={name} size={size} color={color} />
+      <Feather name={name} size={size} color={color ?? colors.ink} />
     </Pressable>
   );
 }
 
 export default function StudyScreen() {
+  const colors = useColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   const deckName = 'DSA Basics';
   const [cards, setCards] = useState([]);
   const [loaded, setLoaded] = useState(false);
@@ -40,6 +54,17 @@ export default function StudyScreen() {
   const [formVisible, setFormVisible] = useState(false);
   const [editingCard, setEditingCard] = useState(null);
   const [listVisible, setListVisible] = useState(false);
+
+  // Flip: the card turns edge-on, swaps sides, then turns back.
+  const flip = useRef(new Animated.Value(0)).current;
+  const rotateX = flip.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] });
+
+  const flipCard = () => {
+    Animated.timing(flip, { toValue: 1, duration: 140, useNativeDriver: true }).start(() => {
+      setShowAnswer((v) => !v);
+      Animated.timing(flip, { toValue: 0, duration: 140, useNativeDriver: true }).start();
+    });
+  };
 
   // Load saved cards once when the app starts (first run uses the sample cards)
   useEffect(() => {
@@ -71,17 +96,6 @@ export default function StudyScreen() {
   const goPrevious = () => {
     setIndex((i) => (i - 1 + total) % total);
     setShowAnswer(false);
-  };
-
-   // Flip: the card turns edge-on, swaps sides, then turns back.
-  const flip = useRef(new Animated.Value(0)).current;
-  const rotateX = flip.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] });
-
-  const flipCard = () => {
-    Animated.timing(flip, { toValue: 1, duration: 140, useNativeDriver: true }).start(() => {
-      setShowAnswer((v) => !v);
-      Animated.timing(flip, { toValue: 0, duration: 140, useNativeDriver: true }).start();
-    });
   };
 
   // --- Form (add / edit) ---
@@ -271,7 +285,7 @@ export default function StudyScreen() {
                   <Text style={styles.hint}>Think it through, then reveal the answer</Text>
                 </>
               )}
-             </Animated.View>
+            </Animated.View>
 
             {/* Show / Hide Answer */}
             <Pressable
@@ -335,95 +349,127 @@ export default function StudyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16, paddingBottom: 12, gap: 16 },
-  loading: { alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row' },
-  header: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontSize: 22, fontWeight: '700', color: colors.ink },
-  subtitle: { fontSize: 13, color: colors.muted, marginTop: 2 },
-  iconButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+function makeStyles(c) {
+  return StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: c.bg,
+      paddingHorizontal: 16,
+      paddingBottom: 12,
+      gap: 16,
+    },
+    loading: { alignItems: 'center', justifyContent: 'center' },
+    row: { flexDirection: 'row' },
+    header: {
+      height: 56,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    title: { fontSize: 22, fontFamily: fonts.bold, color: c.ink },
+    subtitle: { fontSize: 13, color: c.muted, marginTop: 2 },
 
-  progressBlock: { gap: 10 },
-  progressRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  progressText: { fontSize: 14, fontWeight: '600', color: colors.muted },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.track },
-  fill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
+    progressBlock: { gap: 10 },
+    progressRow: { flexDirection: 'row', justifyContent: 'space-between' },
+    progressText: { fontSize: 14, fontFamily: fonts.semibold, color: c.muted },
+    track: { height: 6, borderRadius: 3, backgroundColor: c.track },
+    fill: { height: 6, borderRadius: 3, backgroundColor: c.accent },
 
-  card: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.outline,
-    borderRadius: 28,
-    paddingTop: 16,
-    paddingBottom: 24,
-    paddingLeft: 24,
-    paddingRight: 16,
-  },
-  cardAnswer: { borderWidth: 2, borderColor: colors.accent },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  chip: { backgroundColor: colors.accentSoft, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 },
-  chipAnswer: { backgroundColor: colors.accent },
-  chipText: { fontSize: 12, fontWeight: '700', letterSpacing: 1, color: colors.accentInk },
-  chipTextAnswer: { color: '#FFFFFF' },
+    card: {
+      flex: 1,
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.outline,
+      borderRadius: 28,
+      paddingTop: 16,
+      paddingBottom: 24,
+      paddingLeft: 24,
+      paddingRight: 16,
+    },
+    cardAnswer: { borderWidth: 2, borderColor: c.accent },
+    cardHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    chip: {
+      backgroundColor: c.accentSoft,
+      borderRadius: 999,
+      paddingVertical: 6,
+      paddingHorizontal: 12,
+    },
+    chipAnswer: { backgroundColor: c.accent },
+    chipText: {
+      fontSize: 12,
+      fontFamily: fonts.bold,
+      letterSpacing: 1,
+      color: c.accentInk,
+    },
+    chipTextAnswer: { color: '#FFFFFF' },
 
-  cardBody: { flex: 1, justifyContent: 'center', paddingRight: 8 },
-  question: { fontSize: 28, lineHeight: 36, fontWeight: '600', color: colors.ink },
-  hint: { fontSize: 13, color: colors.muted, textAlign: 'center', paddingRight: 8 },
+    cardBody: { flex: 1, justifyContent: 'center', paddingRight: 8 },
+    question: { fontSize: 28, lineHeight: 36, fontFamily: fonts.semibold, color: c.ink },
+    hint: { fontSize: 13, color: c.muted, textAlign: 'center', paddingRight: 8 },
 
-  cardScroll: { flex: 1, marginTop: 4 },
-  answerContent: { paddingRight: 8, paddingBottom: 8 },
-  questionSmall: { fontSize: 15, lineHeight: 21, fontWeight: '600', color: colors.muted },
-  divider: { height: 1, backgroundColor: colors.track, marginVertical: 16 },
-  answer: { fontSize: 22, lineHeight: 30, fontWeight: '700', color: colors.ink },
+    cardScroll: { flex: 1, marginTop: 4 },
+    answerContent: { paddingRight: 8, paddingBottom: 8 },
+    questionSmall: { fontSize: 15, lineHeight: 21, fontFamily: fonts.semibold, color: c.muted },
+    divider: { height: 1, backgroundColor: c.track, marginVertical: 16 },
+    answer: { fontSize: 22, lineHeight: 30, fontFamily: fonts.bold, color: c.ink },
 
-  primaryButton: {
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.accent,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  tonalButton: { backgroundColor: colors.accentSoft },
-  primaryText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
-  tonalText: { color: colors.accentInk },
+    primaryButton: {
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: c.accent,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+    },
+    tonalButton: { backgroundColor: c.accentSoft },
+    primaryText: { fontSize: 16, fontFamily: fonts.bold, color: '#FFFFFF' },
+    tonalText: { color: c.accentInk },
 
-  navRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  navButton: {
-    flex: 1,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.outlineStrong,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  navText: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  fab: {
-    width: 56,
-    height: 56,
-    borderRadius: 18,
-    backgroundColor: colors.fab,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+    navRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    navButton: {
+      flex: 1,
+      height: 52,
+      borderRadius: 26,
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.outlineStrong,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+    },
+    navText: { fontSize: 15, fontFamily: fonts.semibold, color: c.ink },
+    fab: {
+      width: 56,
+      height: 56,
+      borderRadius: 18,
+      backgroundColor: c.fab,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
 
-  emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 16 },
-  emptyIcon: {
-    width: 88,
-    height: 88,
-    borderRadius: 28,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  emptyTitle: { fontSize: 26, fontWeight: '700', color: colors.ink },
-  emptyText: { fontSize: 16, lineHeight: 24, color: colors.muted, textAlign: 'center' },
-});
+    emptyWrap: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 12,
+      paddingHorizontal: 16,
+    },
+    emptyIcon: {
+      width: 88,
+      height: 88,
+      borderRadius: 28,
+      backgroundColor: c.accentSoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 12,
+    },
+    emptyTitle: { fontSize: 26, fontFamily: fonts.bold, color: c.ink },
+    emptyText: { fontSize: 16, lineHeight: 24, color: c.muted, textAlign: 'center' },
+  });
+}
