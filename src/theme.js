@@ -13,3 +13,9 @@ export const colors = {
   danger: '#B3261E',
   accentTint: '#EAF4F2',
 };
+export const fonts = {
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+};

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Modal, View, Text, TextInput, Pressable, FlatList, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
 
 function RowIconButton({ name, label, onPress }) {
   return (
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16, gap: 12 },
   header: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -8 },
   backButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 22, fontWeight: '700', color: colors.ink },
+  title: { fontSize: 22, fontFamily: fonts.bold, color: colors.ink },
   subtitle: { fontSize: 13, color: colors.muted, marginTop: 2 },
 
   search: {
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   },
   rowCurrent: { backgroundColor: colors.accentTint, borderWidth: 2, borderColor: colors.accent },
   rowText: { flex: 1 },
-  rowQuestion: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: colors.ink },
+  rowQuestion: { fontSize: 16, lineHeight: 22, fontFamily: fonts.semibold, color: colors.ink },
   rowAnswer: { fontSize: 14, lineHeight: 20, color: colors.muted, marginTop: 4 },
   rowIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   empty: { textAlign: 'center', fontSize: 16, color: colors.muted, marginTop: 48 },
@@ -189,5 +189,5 @@ const styles = StyleSheet.create({
     gap: 10,
     elevation: 4,
   },
-  addText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  addText: { fontSize: 16, fontFamily: fonts.bold, color: '#FFFFFF' },
 });

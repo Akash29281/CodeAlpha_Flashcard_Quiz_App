@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Modal, View, Text, TextInput, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
 
 const MAX_QUESTION = 200;
 const MAX_ANSWER = 500;
@@ -137,12 +137,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16 },
   header: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -8 },
   closeButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 22, fontWeight: '700', color: colors.ink },
+  title: { fontSize: 22, fontFamily: fonts.bold, color: colors.ink },
 
   content: { paddingTop: 12, paddingBottom: 28, gap: 20 },
   field: { gap: 8 },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  label: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  label: { fontSize: 14, fontFamily: fonts.bold, color: colors.ink },
   counter: { fontSize: 12, color: colors.muted },
   input: {
     backgroundColor: colors.surface,
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   inputFocused: { borderWidth: 2, borderColor: colors.accent, padding: 15 },
   inputError: { borderWidth: 2, borderColor: colors.danger, padding: 15 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  errorText: { fontSize: 13, fontWeight: '600', color: colors.danger },
+  errorText: { fontSize: 13, fontFamily: fonts.semibold, color: colors.danger },
 
   saveButton: {
     height: 56,
@@ -169,8 +169,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   saveDisabled: { backgroundColor: colors.track },
-  saveText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  saveText: { fontSize: 16, fontFamily: fonts.bold, color: '#FFFFFF' },
   saveTextDisabled: { color: '#6F6A5F' },
   cancelButton: { height: 48, alignItems: 'center', justifyContent: 'center' },
-  cancelText: { fontSize: 15, fontWeight: '700', color: colors.accent },
+  cancelText: { fontSize: 15, fontFamily: fonts.bold, color: colors.accent },
 });

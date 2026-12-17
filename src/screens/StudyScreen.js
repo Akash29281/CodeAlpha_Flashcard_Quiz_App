@@ -6,11 +6,12 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Animated,
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
 import { sampleCards } from '../data/sampleCards';
 import CardFormModal from '../components/CardFormModal';
 import CardListModal from '../components/CardListModal';
@@ -275,7 +276,7 @@ export default function StudyScreen() {
             {/* Show / Hide Answer */}
             <Pressable
               accessibilityRole="button"
-              onPress={toggleAnswer}
+              onPress={flipCard}
               android_ripple={{ color: showAnswer ? colors.fab : '#0B5F58' }}
               style={[styles.primaryButton, showAnswer && styles.tonalButton]}
             >
@@ -339,13 +340,13 @@ const styles = StyleSheet.create({
   loading: { alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row' },
   header: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontSize: 22, fontWeight: '700', color: colors.ink },
+  title: { fontSize: 22, fontFamily: fonts.bold, color: colors.ink },
   subtitle: { fontSize: 13, color: colors.muted, marginTop: 2 },
   iconButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 
   progressBlock: { gap: 10 },
   progressRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  progressText: { fontSize: 14, fontWeight: '600', color: colors.muted },
+  progressText: { fontSize: 14, fontFamily: fonts.semibold, color: colors.muted },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.track },
   fill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
 
@@ -364,18 +365,18 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   chip: { backgroundColor: colors.accentSoft, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 },
   chipAnswer: { backgroundColor: colors.accent },
-  chipText: { fontSize: 12, fontWeight: '700', letterSpacing: 1, color: colors.accentInk },
+  chipText: { fontSize: 12, fontFamily: fonts.bold, letterSpacing: 1, color: colors.accentInk },
   chipTextAnswer: { color: '#FFFFFF' },
 
   cardBody: { flex: 1, justifyContent: 'center', paddingRight: 8 },
-  question: { fontSize: 28, lineHeight: 36, fontWeight: '600', color: colors.ink },
+  question: { fontSize: 28, lineHeight: 36, fontFamily: fonts.semibold, color: colors.ink },
   hint: { fontSize: 13, color: colors.muted, textAlign: 'center', paddingRight: 8 },
 
   cardScroll: { flex: 1, marginTop: 4 },
   answerContent: { paddingRight: 8, paddingBottom: 8 },
-  questionSmall: { fontSize: 15, lineHeight: 21, fontWeight: '600', color: colors.muted },
+  questionSmall: { fontSize: 15, lineHeight: 21, fontFamily: fonts.semibold, color: colors.muted },
   divider: { height: 1, backgroundColor: colors.track, marginVertical: 16 },
-  answer: { fontSize: 22, lineHeight: 30, fontWeight: '700', color: colors.ink },
+  answer: { fontSize: 22, lineHeight: 30, fontFamily: fonts.bold, color: colors.ink },
 
   primaryButton: {
     height: 56,
@@ -387,7 +388,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   tonalButton: { backgroundColor: colors.accentSoft },
-  primaryText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  primaryText: { fontSize: 16, fontFamily: fonts.bold, color: '#FFFFFF' },
   tonalText: { color: colors.accentInk },
 
   navRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -403,7 +404,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
   },
-  navText: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  navText: { fontSize: 15, fontFamily: fonts.semibold, color: colors.ink },
   fab: {
     width: 56,
     height: 56,
@@ -423,6 +424,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 12,
   },
-  emptyTitle: { fontSize: 26, fontWeight: '700', color: colors.ink },
+  emptyTitle: { fontSize: 26, fontFamily: fonts.bold, color: colors.ink },
   emptyText: { fontSize: 16, lineHeight: 24, color: colors.muted, textAlign: 'center' },
 });
